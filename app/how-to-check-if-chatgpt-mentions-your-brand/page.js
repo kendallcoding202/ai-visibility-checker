@@ -4,7 +4,6 @@ import { TRACKER } from '../links.js';
 import { Ld, faqLd, orgLd } from '../site.js';
 import { buildPrompts } from '../../lib/analyze.js';
 import { tracker } from '../../lib/costCompare.js';
-import { trackingOfferActive } from '../../lib/trackingOffer.js';
 import { trackingIncludedAnswer } from '../../lib/trackingTier.js';
 
 const title = 'How to check if ChatGPT mentions your brand';
@@ -33,7 +32,7 @@ function pageFaq() {
   return [
     ['Can I check ChatGPT brand mentions without an account?', 'Yes. You can ask in ChatGPT yourself, or use the checker on this page. The checker needs a brand name. It does not need an account or a website URL. The limit is 3 checks per IP per day.'],
     ['Does the checker use my questions?', 'No. If you enter a category, it sends the three questions shown on this page, with your category filled in. Those questions do not include your brand name. If you leave the category blank, the three questions name the brand and ask for alternatives.'],
-    ['What does monthly tracking include?', trackingIncludedAnswer(trackingOfferActive())],
+    ['What does monthly tracking include?', trackingIncludedAnswer()],
   ];
 }
 
@@ -77,7 +76,7 @@ export default function Page() {
       </section>
       <section>
         <h2>Checking the same brand again</h2>
-        <p>{trackingIncludedAnswer(trackingOfferActive())} The <a href="/privacy">privacy policy</a> describes the same offer.</p>
+        <p>{trackingIncludedAnswer()} The <a href="/privacy">privacy policy</a> describes the same plan.</p>
         <p>A separate product, the <a href={TRACKER('mentions-guide')}>AI Visibility Tracker</a>, charges ${tracker.pricePerAnswer} per answer on the Apify Free tier and can run ChatGPT, Gemini, and Perplexity. It is not the monthly plan above.</p>
       </section>
       <section>

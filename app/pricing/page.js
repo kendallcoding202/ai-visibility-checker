@@ -1,6 +1,5 @@
 import Footer from '../Footer.js';
 import { PAID_REPORT_PRICE } from '../../lib/paidReport.js';
-import { trackingOfferActive, TRACKING_OFFER_PRICE } from '../../lib/trackingOffer.js';
 import { TRACKING_TIER_PRICE } from '../../lib/trackingTier.js';
 import { freeChecker, tracker } from '../../lib/costCompare.js';
 
@@ -9,8 +8,7 @@ const title = 'AI Visibility Checker pricing';
 export function pricingDescription() {
   const lead = `Free check, a one-time report at ${PAID_REPORT_PRICE}, and monthly tracking at ${TRACKING_TIER_PRICE}.`;
   const tail = ` The Apify tracker is $${tracker.pricePerAnswer} per answer on the Free tier. Prices checked Nov 23, 2026.`;
-  if (!trackingOfferActive()) return `${lead}${tail}`;
-  return `${lead} New subscribers pay ${TRACKING_OFFER_PRICE}. That price applies at checkout until Nov 30, 2026, 11:59 PM MT.${tail}`;
+  return `${lead}${tail}`;
 }
 
 export function generateMetadata() {
@@ -48,7 +46,6 @@ export default function Page() {
           <h2>Monthly tracking</h2>
           <p className="price">{TRACKING_TIER_PRICE}</p>
           <p>One saved brand, re-checked weekly on ChatGPT with web search (the same three questions). Each result is emailed with the run count and the raw answers. Requires a free check and a confirmed email for that brand, then Stripe checkout. Cancel anytime.</p>
-          {trackingOfferActive() ? <p>{TRACKING_OFFER_PRICE}</p> : null}
         </article>
         <article className="plan" id="apify-tracker">
           <h2>AI Visibility Tracker on Apify</h2>
