@@ -11,6 +11,7 @@ import { sameOrigin } from '../../../lib/sameOrigin.js';
 import { answerCookie, newAnswerToken, rawAnswerPutWorstMs, saveRawAnswers } from '../../../lib/rawAnswers.js';
 import { runVisibilityCheck } from '../../../lib/runCheck.js';
 import { checkSchedule } from '../../../lib/requestWindow.js';
+import { FIXTURE_HEADER, FIXTURE_LOG, checkFixtureEnabled, fixtureCheckResult } from '../../../lib/checkFixture.js';
 
 export const runtime = 'nodejs';
 // Pro plan. The schedule stops the model before this so the response is JSON, not a platform kill.
@@ -65,6 +66,17 @@ export async function POST(req) {
     return fail(parsed.error);
   }
   const { brand, category, competitors } = parsed;
+
+  // Fixture mode (server env only, never Production). Returns before every OpenAI, counter,
+  // budget, cache and Blob call below. See lib/checkFixture.js.
+  if (checkFixtureEnabled(req)) {
+    const fixtureId = hashKey(`fixture:v1:${brand}|${category}|${competitors.join(',')}`.toLowerCase());
+    console.log(FIXTURE_LOG);
+    return Response.json(
+      publicResult(fixtureCheckResult({ brand, category, competitors }), { id: fixtureId, cached: false }),
+      { headers: { [FIXTURE_HEADER]: '1', 'cache-control': 'no-store' } },
+    );
+  }
 
   if ((process.env.OPENAI_API_KEY ?? '').length < 20) return fail('The checker is warming up. Please try again later.', 503);
   const day = new Date().toISOString().slice(0, 10);
