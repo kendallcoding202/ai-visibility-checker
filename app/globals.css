@@ -208,6 +208,19 @@ header.hero #checker { margin-top: 6px; }
   padding: 6px 12px;
 }
 
+.gsc {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 20px;
+  margin: 18px 0;
+  max-width: 720px;
+}
+.gsc h2 { margin: 0 0 8px; }
+.gsc select { display: block; width: 100%; margin-top: 6px; }
+.gsc button { margin-top: 8px; }
+
 form.card {
   background: var(--surface);
   color: var(--ink);

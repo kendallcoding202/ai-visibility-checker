@@ -7,6 +7,7 @@ import { trackerInput, citationInput, runCost, trackerCtaUrl, VIS_PRICE, CIT_PRI
 import { EVENTS, trackEvent } from '../lib/analyticsEvents.js';
 import { browserChannel, channelProps } from '../lib/attribution.js';
 import { PAID_REPORT_BODY, PAID_REPORT_PRICE } from '../lib/paidReport.js';
+import { presenceClass, presenceLine, PRESENCE_LEGEND } from '../lib/presence.js';
 import { TRACKING_OFFER_PRICE, TRACKING_TIER_PRICE } from '../lib/trackingTier.js';
 
 export function ResultViewTracker({ d, shared = false }) {
@@ -203,11 +204,12 @@ export function RawAnswers({ id, rows, shared }) {
     return () => { cancel = true; };
   }, [id, shared]);
   return (<>
+    <p className="muted">{PRESENCE_LEGEND}</p>
     {hidden && <p className="muted">{shared
       ? 'Raw answers are not included in a shared link. They stay with the browser that ran the check.'
       : 'The raw answer is only available in the browser that ran this check.'}</p>}
     {(rows ?? []).map((r, i) => <div className="q" key={r.prompt}><strong>{r.prompt}</strong><br />
-      <span className={`pill ${r.mentioned ? 'yes' : 'no'}`}>{r.mentioned ? `Mentioned${r.rank ? `, #${r.rank}` : ''}` : 'Not mentioned'}</span>
+      <span className={`pill ${presenceClass(r.presence, r.mentioned)}`}>{presenceLine(r)}</span>
       {r.mentioned && <span className="pill n">sentiment: {r.sentiment}</span>}
       <p>Top picks: {(r.brands ?? []).slice(0, 6).join(', ') || '–'}</p>
       {answers?.[i]?.text && <details>

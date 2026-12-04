@@ -13,7 +13,7 @@ export default function Privacy() {
   return (<>
     <header className="hero"><div className="wrap">
       <h1>Privacy policy</h1>
-      <p>This site is operated by Kendall Sorenson. Updated Nov 19, 2026.</p>
+      <p>This site is operated by Kendall Sorenson. Updated Dec 4, 2026.</p>
     </div></header>
     <main className="wrap">
       <section>
@@ -27,6 +27,7 @@ export default function Privacy() {
         <p>If you ask for the report by email, you have to check a consent box and then confirm from your inbox. We store the address, the time you asked, and a copy of that report until you unsubscribe. The address is encrypted. It is not shown on the site and it is not sent to the browser again.</p>
         <p>If you do not confirm within 48 hours, the address is deleted when that confirmation link is opened, or when the same address is submitted again.</p>
         <p>Monthly tracking, when it is offered, is $24/month. It re-checks one saved brand weekly on ChatGPT with web search and emails the result with the run count and the raw answers. Stripe processes the payment. We store the Stripe customer id with the encrypted address. We do not store the card number. Views and clicks on that offer, checkout starts, and completed subscriptions are stored as daily totals. Those totals do not include a brand, an email address, or an IP address.</p>
+        <p>When Search Console connect is offered, an active monthly tracking subscriber or the buyer of a paid report can connect one Google Search Console property. We ask Google for read-only access. The refresh token is encrypted and stored for that customer only. Disconnect deletes it and asks Google to revoke it. We do not fetch the website address from Search Console. The Search Console API does not yet return AI Overviews or AI Mode metrics, so we do not store those numbers.</p>
         <p>Every email has an unsubscribe link. Unsubscribing deletes the address and the stored report. For a paid tracking subscription, that link also cancels the subscription. You can cancel anytime in the billing portal from the tracking email. Resend sends the email. The message comes from an address on a domain already verified for that account.</p>
       </section>
       <section>

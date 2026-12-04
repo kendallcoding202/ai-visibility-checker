@@ -9,6 +9,7 @@ import { sameOrigin } from '../../../lib/sameOrigin.js';
 import { checkSchedule } from '../../../lib/requestWindow.js';
 import { askWithSearch, json, costOf } from '../../../lib/openai.js';
 import { findBrandMention, brandsMatch, host, EXTRACTION_SCHEMA, buildLocalPrompts, localExtractionPrompt } from '../../../lib/analyze.js';
+import { classifyPresence } from '../../../lib/presence.js';
 import { packCitations } from '../../../lib/fixList.js';
 import { parseLocalInput, normalizeWebsite } from '../../../lib/localCheck.js';
 import { estCostPerLocalCheck, localAuditGlobalDaily, localAuditPerIpDaily, localServiceBusinessEnabled } from '../../../lib/localLimits.js';
@@ -141,11 +142,18 @@ export async function POST(req) {
       const brands = (ex.data.answers[i]?.brands ?? []).map((b) => String(b).trim()).filter(Boolean).filter((b, j, arr) => arr.findIndex((x) => x.toLowerCase() === b.toLowerCase()) === j);
       const idx = brands.findIndex((b) => brandsMatch(businessName, b));
       const mentioned = idx >= 0 || findBrandMention(a.text, businessName) >= 0;
+      const sentiment = ex.data.answers[i]?.sentiment ?? 'not_mentioned';
+      const citations = packCitations(a.citations);
       return {
-        prompt: prompts[i], mentioned, rank: idx >= 0 ? idx + 1 : (mentioned ? brands.length + 1 : null),
-        brands: brands.slice(0, 10), sentiment: ex.data.answers[i]?.sentiment ?? 'not_mentioned',
-        citations: packCitations(a.citations),
+        prompt: prompts[i],
+        engine: 'chatgpt',
+        mentioned, rank: idx >= 0 ? idx + 1 : (mentioned ? brands.length + 1 : null),
+        brands: brands.slice(0, 10), sentiment,
+        citations,
         cited: a.citations.some((c) => (host(c.url) ?? '').includes(businessLc.replace(/\s+/g, ''))),
+        presence: classifyPresence({
+          brand: businessName, text: a.text, citations, domain: website || '', brands, sentiment, prompt: prompts[i],
+        }).presence,
       };
     });
 
