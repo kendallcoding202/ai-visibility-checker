@@ -1,6 +1,7 @@
 import { originForMail } from '../../../../lib/emailAddress.js';
 import { AGENCY_ERROR, parseAgencyName } from '../../../../lib/buyingStage.js';
 import { isReportToken, loadPaidReport } from '../../../../lib/paidReportAccess.js';
+import { PAID_REPORT_REFERRER_POLICY } from '../../../../lib/securityHeaders.js';
 import { buildPaidReportPdf } from '../../../../lib/paidReportPdf.js';
 
 export const runtime = 'nodejs';
@@ -9,6 +10,7 @@ export const dynamic = 'force-dynamic';
 const noStore = {
   'cache-control': 'no-store',
   'x-content-type-options': 'nosniff',
+  'referrer-policy': PAID_REPORT_REFERRER_POLICY,
 };
 
 function plain(message, status) {
@@ -29,7 +31,7 @@ export async function GET(req) {
     const back = new URL('/paid-report', origin);
     back.searchParams.set('token', token);
     back.searchParams.set('error', 'agency');
-    return Response.redirect(back, 303);
+    return new Response(null, { status: 303, headers: { ...noStore, location: back.toString() } });
   }
   const report = await loadPaidReport(token);
   if (!report) return plain('Not found', 404);
