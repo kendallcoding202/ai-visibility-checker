@@ -1,6 +1,6 @@
 'use client';
 import { createElement, useEffect, useRef } from 'react';
-import { brandLabel, TRACKING_OFFER_BANNER, TRACKING_OFFER_CTA, TRACKING_OFFER_PRICE, TRACKING_TIER_PRICE } from '../lib/trackingTier.js';
+import { brandLabel, TRACKING_OFFER_CTA, TRACKING_TIER_PRICE } from '../lib/trackingTier.js';
 
 function postOffer(event) {
   try {
@@ -16,7 +16,7 @@ function postOffer(event) {
   }
 }
 
-export function TrackingOffer({ brand = '', resultId = '', offerActive = false }) {
+export function TrackingOffer({ brand = '', resultId = '' }) {
   const seen = useRef('');
   useEffect(() => {
     const token = `${resultId}\n${brandLabel(brand)}`;
@@ -26,7 +26,7 @@ export function TrackingOffer({ brand = '', resultId = '', offerActive = false }
   }, [brand, resultId]);
 
   const name = brandLabel(brand);
-  const price = offerActive === true ? TRACKING_OFFER_PRICE : TRACKING_TIER_PRICE;
+  const price = TRACKING_TIER_PRICE;
   function onClick(event) {
     postOffer('click');
     const card = document.getElementById('monthly-tracking');
@@ -42,9 +42,4 @@ export function TrackingOffer({ brand = '', resultId = '', offerActive = false }
       name ? createElement('span', null, name) : null,
       createElement('span', { className: 'muted' }, name ? ` · ${price}` : price)),
     createElement('a', { className: 'cta', href: '#monthly-tracking', onClick }, TRACKING_OFFER_CTA));
-}
-
-export function TrackingOfferBanner({ offerActive = false }) {
-  if (offerActive !== true) return null;
-  return createElement('p', { className: 'track-offer-banner', id: 'tracking-offer-banner' }, TRACKING_OFFER_BANNER);
 }
