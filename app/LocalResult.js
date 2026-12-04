@@ -1,4 +1,5 @@
 import { buildFixList, shortUrl } from '../lib/fixList.js';
+import { presenceClass, presenceLine, PRESENCE_LEGEND } from '../lib/presence.js';
 import { runLine } from '../lib/publicResult.js';
 
 export default function LocalResult({ d }) {
@@ -26,8 +27,9 @@ export default function LocalResult({ d }) {
     {fix && <FixList fix={fix} businessName={d.businessName} />}
 
     <h3>The questions we asked</h3>
+    <p className="muted">{PRESENCE_LEGEND}</p>
     {d.rows.map((row, i) => <details key={i}>
-      <summary><strong>{row.prompt}</strong> {row.mentioned ? <span className="pill yes">Mentioned</span> : <span className="pill no">Not mentioned</span>}</summary>
+      <summary><strong>{row.prompt}</strong> <span className={`pill ${presenceClass(row.presence, row.mentioned)}`}>{presenceLine(row)}</span></summary>
       <p className="muted">Rank: {row.rank ? `#${row.rank}` : 'Not ranked'} · Sentiment: {row.sentiment}</p>
       {row.brands.length > 0 && <p><strong>Brands mentioned:</strong> {row.brands.join(', ')}</p>}
     </details>)}

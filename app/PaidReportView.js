@@ -1,4 +1,7 @@
 import { AGENCY_ERROR } from '../lib/buyingStage.js';
+import { presenceClass } from '../lib/presence.js';
+import SearchConsolePanel from './SearchConsolePanel.js';
+import { searchConsoleEnabled } from '../lib/searchConsole.js';
 
 export default function PaidReportView({ doc, token, showError = false }) {
   return (<article className="result report">
@@ -12,6 +15,7 @@ export default function PaidReportView({ doc, token, showError = false }) {
     </p>
     <p><strong>{doc.brand}</strong> was mentioned in {doc.mentionedIn} of {doc.total} answers. Score: {doc.score}/100.</p>
     <p>{doc.runsLine}</p>
+    {doc.presenceLegend ? <p className="muted">{doc.presenceLegend}</p> : null}
     <h2>Buying stages</h2>
     <ul className="stage-summary">
       {doc.stages.map((stage) => <li key={stage.stage}>{stage.line}</li>)}
@@ -21,7 +25,7 @@ export default function PaidReportView({ doc, token, showError = false }) {
       {section.rows.length ? section.rows.map((row) => <div className="q" key={`${section.stage}:${row.prompt}`}>
         <strong>{row.prompt}</strong>
         <br />
-        <span className={`pill ${row.mentioned ? 'yes' : 'no'}`}>{row.mention}</span>
+        <span className={`pill ${presenceClass(row.presence, row.mentioned)}`}>{row.mention}</span>
         {row.mentioned && row.sentiment && row.sentiment !== 'not_mentioned'
           ? <span className="pill n">sentiment: {row.sentiment}</span>
           : null}
@@ -31,6 +35,7 @@ export default function PaidReportView({ doc, token, showError = false }) {
           : <p className="muted">Raw answer was not stored with this report.</p>}
       </div>) : <p>No prompts in this stage.</p>}
     </section>)}
+    {searchConsoleEnabled() && token ? <SearchConsolePanel token={token} kind="report" /> : null}
     <h2>Cited sources</h2>
     {doc.topSources.length
       ? <ul>{doc.topSources.map((source) => <li key={source.domain}>{source.domain} ({source.n})</li>)}</ul>
