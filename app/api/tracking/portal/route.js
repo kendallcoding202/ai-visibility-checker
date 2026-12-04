@@ -1,6 +1,6 @@
 import { originForMail } from '../../../../lib/emailAddress.js';
 import { assertHashSalt, hashKey, HashSaltError } from '../../../../lib/hash.js';
-import { readJSON, setJSON } from '../../../../lib/store.js';
+import { mutateJSON } from '../../../../lib/store.js';
 import { sameOrigin, clientIp } from '../../../../lib/sameOrigin.js';
 import { subscriberByToken } from '../../../../lib/subscribers.js';
 import { createTrackingPortal } from '../../../../lib/stripeApi.js';
@@ -9,17 +9,32 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
+export const PORTAL_DAILY_LIMIT = 30;
 const noStore = { 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' };
 const bad = (msg, status = 400) => Response.json({ error: msg }, { status, headers: noStore });
+
+function countOf(cur) {
+  const n = Number(cur?.n ?? 0);
+  return Number.isFinite(n) ? n : null;
+}
+
+// One conditional write per counter. A parallel request that read the same
+// value loses the compare-and-swap and retries, so the count cannot skip the cap.
+async function takePortalSlot(key) {
+  return mutateJSON(key, (cur) => {
+    const n = countOf(cur);
+    if (n == null) return { abort: true };
+    if (n >= PORTAL_DAILY_LIMIT) return { deny: 'count' };
+    return { value: { n: n + 1 } };
+  });
+}
 
 async function limited(req, token) {
   const day = new Date().toISOString().slice(0, 10);
   const keys = [`portal-ip/${day}/${hashKey(clientIp(req))}`, `portal-token/${day}/${hashKey(token)}`];
   for (const key of keys) {
-    const read = await readJSON(key);
-    if (!read.ok) return false;
-    if ((read.value?.n ?? 0) >= 30) return false;
-    await setJSON(key, { n: (read.value?.n ?? 0) + 1 });
+    const taken = await takePortalSlot(key);
+    if (!taken.ok) return false;
   }
   return true;
 }

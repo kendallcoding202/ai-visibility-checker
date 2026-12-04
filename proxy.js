@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { contentSecurityPolicy } from './lib/securityHeaders.js';
+import { contentSecurityPolicy, PAID_REPORT_REFERRER_POLICY } from './lib/securityHeaders.js';
 
 export function proxy(request) {
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
@@ -14,6 +14,10 @@ export function proxy(request) {
     request: { headers: requestHeaders },
   });
   response.headers.set('Content-Security-Policy', csp);
+  const path = request.nextUrl?.pathname ?? '';
+  if (path === '/paid-report' || path.startsWith('/paid-report/')) {
+    response.headers.set('Referrer-Policy', PAID_REPORT_REFERRER_POLICY);
+  }
   return response;
 }
 
